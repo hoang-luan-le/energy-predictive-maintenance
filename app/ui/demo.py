@@ -6,6 +6,7 @@ from io import BytesIO
 import os
 from pathlib import Path
 import urllib.request
+from src.release_download import download_release
 
 from src.data.load_data import CMAPSS_COLUMNS, load_cmapss_file
 from src.data.prepare_data import select_cutoff_indices
@@ -25,8 +26,7 @@ def download_demo_source(url, checksum):
     if len(checksum) != 64 or any(c not in "0123456789abcdef" for c in checksum):
         raise ValueError("DEMO_SOURCE_SHA256 must contain 64 hexadecimal characters")
     limit = 8 * 1024 * 1024
-    with urllib.request.urlopen(url, timeout=60) as response:
-        content = response.read(limit + 1)
+    content = download_release(url, limit, os.environ.get("RELEASE_DOWNLOAD_TOKEN", ""))
     if len(content) > limit:
         raise ValueError("Demo source exceeds 8 MiB")
     if hashlib.sha256(content).hexdigest() != checksum:

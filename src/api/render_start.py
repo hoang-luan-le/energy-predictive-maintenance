@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 import urllib.request
+from src.release_download import download_release
 
 MAX_MODEL_BYTES = 8 * 1024 * 1024
 
@@ -23,8 +24,7 @@ def prepare_model(environ):
         raise ValueError("MODEL_SHA256 must contain 64 hexadecimal characters")
     destination = Path(environ["MODEL_PATH"].strip())
     print("STARTUP: Downloading model", flush=True)
-    with urllib.request.urlopen(url, timeout=60) as response:
-        data = response.read(MAX_MODEL_BYTES + 1)
+    data = download_release(url, MAX_MODEL_BYTES, environ.get("RELEASE_DOWNLOAD_TOKEN", ""))
     if len(data) > MAX_MODEL_BYTES:
         raise ValueError("Model download exceeds 8 MiB")
     if hashlib.sha256(data).hexdigest() != checksum:
