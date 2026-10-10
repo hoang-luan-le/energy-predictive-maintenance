@@ -35,9 +35,11 @@ Lightweight offline tests (no ML loading, network, or server startup):
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p test_render_start.py -v
 ```
 
-After deployment, check `/ready` and model identity before testing predictions.
-Public serving, numerical parity, and the separate Streamlit deployment still
-require verification. Keep the Free compute selection during diagnosis.
+Verified October 1, 2026: `/ready` reported the expected model, and hosted
+inference exactly matched local predictions, bounds, and flags for both the
+3-engine sample and 100-engine development demo. See the
+[verification record](deployment_verification.md). Keep the Free compute plan;
+this is not an availability guarantee or a production load test.
 
 References: [Render Docker commands](https://render.com/docs/docker) and
 [deployment troubleshooting](https://render.com/docs/troubleshooting-deploys).
