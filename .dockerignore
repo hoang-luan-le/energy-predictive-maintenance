@@ -1,6 +1,5 @@
 *
-!requirements.txt
-!requirements-ops.txt
+!requirements-serve.txt
 !src/
 !src/**
 !app/
