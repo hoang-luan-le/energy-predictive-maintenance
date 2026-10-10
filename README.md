@@ -7,7 +7,30 @@ The current development scope uses the FD001 subset of NASA's C-MAPSS dataset.
 The project includes reproducible RUL prediction, model interpretation, and
 exploratory uncertainty calibration, risk indicators, and hypothetical
 maintenance timing and cost simulation. A development API, dashboard, and
-container configuration are available; hosted deployment remains pending.
+container configuration are available. The development application is deployed
+on Streamlit Community Cloud with a FastAPI service on Render.
+
+## Try the live demo
+
+[Open the dashboard](https://energy-predictive-maintenance-ndqczb3hrdm2xfgxvzvvqj.streamlit.app/)
+| [API documentation](https://energy-predictive-maintenance.onrender.com/docs)
+| [Model and demo assets](https://github.com/luanhoangle05/energy-predictive-maintenance/releases/tag/v0.9.0-demo)
+
+Click **Try demo fleet** to inspect 100 simulated development engines, then
+switch to **Engine Explorer** to view observed sensor history and the latest
+endpoint prediction. You can also upload compatible FD001 CSV/TXT histories.
+The demo contains 11,913 observations and returns 55 attention flags; these
+flags are not failure probabilities or maintenance instructions.
+
+Free hosts can sleep when idle. Allow time for startup; if a prediction times
+out, wait for [API readiness](https://energy-predictive-maintenance.onrender.com/ready)
+and retry. This is a portfolio demonstration, not a production service.
+
+![Hosted dashboard overview](docs/images/hosted-overview.png)
+
+See [deployment verification](docs/deployment_verification.md) for numerical
+parity and interaction checks, and [the portfolio guide](docs/milestone_10_portfolio.md)
+for architecture, demonstration steps, and interpretation of results.
 
 ## Business problem
 
@@ -35,16 +58,21 @@ The project presents the methodology as potentially transferable to other
 sensor-equipped rotating machinery while keeping that application framing
 separate from the dataset's actual origin.
 
-The dataset is downloaded separately and is not committed to this repository.
+Raw data is excluded from Git history. The development training file is also
+available as a public release asset for the hosted demo; official test data
+and endpoint labels are not included in that release.
 The current modeling scope is **FD001**, which contains one simulated operating
 condition and one simulated fault mode.
 
 ## Current status
 
-- Milestone 9 now includes MLflow tracking, persisted development artifacts,
-  FastAPI, Streamlit, Docker Compose, and CI configuration. Local Python checks
-  pass; container and hosted deployment verification remain pending. See the
-  [Milestone 9 runbook](docs/milestone_9_operations.md).
+- Milestone 9 is complete for the development portfolio deployment: MLflow,
+  persisted artifacts, FastAPI, Streamlit, Docker packaging, and passing CI.
+  Hosted outputs exactly match local predictions, bounds, and flags for the
+  3-engine sample and 100-engine demo. See the
+  [verification record](docs/deployment_verification.md).
+- Milestone 10 documents the architecture, live demo, reproduction steps,
+  screenshots, and limitations in the [portfolio guide](docs/milestone_10_portfolio.md).
 
 - Milestones 1–6 are complete for development modeling and evaluation.
 - Milestone 7 is complete for exploratory uncertainty calibration and risk
@@ -54,13 +82,21 @@ condition and one simulated fault mode.
 - Five regression model families were compared using engine-separated
   validation and leakage-safe grouped cross-validation.
 - Gradient Boosting with time_in_cycles is the selected development
-  candidate: validation MAE 22.04 cycles, RMSE 29.03 cycles, and R² 0.8045.
+  candidate: validation MAE 22.04 cycles, RMSE 29.03 cycles, and R² 0.8045
+  across all cycles of 20 held-out development engines (Milestone 6).
+- The deployed model is a separate fit on 64 engines, with 16 calibration
+  engines; on one cutoff snapshot from each of 20 evaluation engines it
+  scores MAE 24.09, RMSE 29.52, and R² 0.731. The two results use different
+  splits and protocols, so they are not directly comparable.
 - Near-failure MAE is 6.82 cycles for observations with true RUL <= 30.
 - Evaluation includes NASA's asymmetric score, equal-weight engine
   comparisons, lifecycle diagnostics, feature importance, and ablation.
 - Endpoint selection and prediction-target alignment are implemented
   and tested using synthetic data.
-- The latest local full test run passed all 170 automated tests.
+- The local suite now contains 190 tests, all passing (170 at the
+  pre-deployment checkpoint). Subsequent focused
+  startup/cloud checks passed, and the deployed revision passed the full
+  [GitHub CI workflow](https://github.com/luanhoangle05/energy-predictive-maintenance/actions/runs/36748913682).
 - Initial Milestone 7 uncertainty calibration uses 64 model-fitting,
   16 calibration, and 20 development-evaluation engines.
 - Prediction intervals covered 20/20 evaluation snapshots, with a
@@ -278,12 +314,13 @@ deactivate
   - Four policies evaluated on 20 development engines
   - Timing and cost helpers tested; saved runner outputs checked
   - Initial hypothetical costs and nine sensitivity scenarios documented
-- [ ] Milestone 9: Operationalize the workflow with MLflow, FastAPI, Streamlit,
+- [x] Milestone 9: Operationalize the development workflow with MLflow, FastAPI, Streamlit,
   Docker, automated testing, CI, and deployment
   - Tracked training, persisted model bundle, API, and dashboard implemented
   - Integration tests and Docker/CI configuration added
-  - Container and hosted deployment verification pending
-- [ ] Milestone 10: Finalize documentation, limitations, and portfolio narrative
+  - Render container and Streamlit deployment verified; local Compose runtime not tested
+- [x] Milestone 10: Finalize documentation, limitations, and portfolio narrative
+  - Development portfolio scope; official NASA endpoint evaluation remains a separate future stage
 
 Maintenance and cost outputs are explicitly presented as hypothetical
 decision-support simulations, not validated maintenance recommendations.

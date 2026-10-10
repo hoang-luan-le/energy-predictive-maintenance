@@ -26,9 +26,28 @@ use. A local training file takes precedence. Missing configuration, failed
 download, or failed verification leaves compatible user uploads available.
 No model training or historical RUL prediction is added.
 
-Observed deployment evidence: Render `/ready` returned the expected model ID
-`b85ac2f2-d912-4e35-979d-40c26d0adb87`; the user demonstrated a hosted upload with
-three predictions and zero attention flags. Full-precision hosted parity and
-the cloud demo after attaching the dataset still require verification.
+Live dashboard: https://energy-predictive-maintenance-ndqczb3hrdm2xfgxvzvvqj.streamlit.app/
+
+Verified October 1, 2026: the hosted demo displays 100 engines and 55 attention
+flags. The full-precision downloaded CSV agrees exactly with the hosted API and
+local model. Engine selection survives tab navigation; changing the source
+clears previous predictions. See [verification evidence](deployment_verification.md).
+
+## Visitor and maintainer notes
+
+Render Free sleeps after 15 idle minutes and may take about a minute to wake.
+The dashboard uses a 60-second request timeout, so a cold first attempt may
+require a retry after `/ready` responds. Streamlit can also hibernate; use its
+wake control if shown. Do not use automated keep-alive traffic to hide this
+limitation. No availability or concurrent-user capacity is claimed.
+
+Preserve the release assets and their matching hashes. A changed or missing
+artifact fails verification rather than silently substituting a different
+model or dataset. Changing the model requires a separate deliberate evaluation.
+Repository pushes can trigger cloud rebuilds. Re-run the verification script
+after changing serving dependencies or artifacts.
+
+References: [Render free hosting](https://render.com/docs/free) and
+[Streamlit app management](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app).
 
 Reference: [Community Cloud dependencies](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).

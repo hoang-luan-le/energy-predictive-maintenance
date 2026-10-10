@@ -13,11 +13,14 @@ The service exposes the existing exploratory Milestone 7 model: 64 fitting,
 training engines. NASA's official test trajectories and endpoint labels remain
 untouched. Maintenance cost simulation remains a separate development analysis.
 
-Local Python validation is recorded below. Docker execution and hosted deployment
-remain pending: Docker is not installed in the implementation environment, and
-no hosting destination has been specified. The roadmap remains unchecked until
-deployment verification is complete. GitHub Actions will run after the code is
-pushed; configuring a workflow does not establish a successful remote CI run.
+Update, October 1, 2026: the development portfolio deployment is verified on
+Render (Docker/FastAPI) and Streamlit Community Cloud. Full-precision API and
+dashboard-export parity passed for the development cases. The deployed revision
+passed GitHub Actions, including tests, Compose configuration validation, and
+Docker build. Local Compose runtime remains untested because Docker is not
+installed. See [verification evidence](deployment_verification.md),
+[Render setup](render_deployment.md), and [Streamlit setup](streamlit_cloud.md).
+Older dated records below describe the implementation stages, not current status.
 
 ## Reproduce training and inspect tracking
 
