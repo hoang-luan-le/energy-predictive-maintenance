@@ -1,8 +1,8 @@
 FROM python:3.10-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /workspace
-COPY requirements.txt requirements-ops.txt ./
-RUN python -m pip install -r requirements-ops.txt
+COPY requirements-serve.txt ./
+RUN python -m pip install -r requirements-serve.txt
 RUN useradd --create-home appuser
 COPY src ./src
 COPY app ./app

@@ -56,12 +56,13 @@ class ModelBundle:
         transformed = self.preprocessor.transform(features.loc[endpoints.index])
         predicted = np.maximum(self.model.predict(transformed), 0.0)
         lower, upper = build_prediction_intervals(predicted, self.radius)
-        status = classify_threshold_status(lower, upper, threshold=30.0)
+        threshold = self.metadata.get("threshold", 30.0)
+        status = classify_threshold_status(lower, upper, threshold=threshold)
         results = pd.DataFrame({
             "unit_number": endpoints.unit_number.to_numpy(),
             "time_in_cycles": endpoints.time_in_cycles.to_numpy(),
             "predicted_rul": predicted, "lower_bound": lower, "upper_bound": upper,
-            "threshold_status": status, "low_rul_flag": lower <= 30.0,
+            "threshold_status": status, "low_rul_flag": lower <= threshold,
         })
         return {"predictions": results.to_dict(orient="records"),
                 "model_id": self.metadata["model_id"], "disclaimer": DISCLAIMER}
