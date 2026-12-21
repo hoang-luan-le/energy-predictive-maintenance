@@ -14,7 +14,7 @@ on Streamlit Community Cloud with a FastAPI service on Render.
 
 [Open the dashboard](https://energy-predictive-maintenance-ndqczb3hrdm2xfgxvzvvqj.streamlit.app/)
 | [API documentation](https://energy-predictive-maintenance.onrender.com/docs)
-| [Model and demo assets](https://github.com/luanhoangle05/energy-predictive-maintenance/releases/tag/v0.9.0-demo)
+| [Model and demo assets](https://github.com/hoang-luan-le/energy-predictive-maintenance/releases/tag/v0.9.0-demo)
 
 Click **Try demo fleet** to inspect 100 simulated development engines, then
 switch to **Engine Explorer** to view observed sensor history and the latest
@@ -96,7 +96,7 @@ condition and one simulated fault mode.
 - The local suite now contains 190 tests, all passing (170 at the
   pre-deployment checkpoint). Subsequent focused
   startup/cloud checks passed, and the deployed revision passed the full
-  [GitHub CI workflow](https://github.com/luanhoangle05/energy-predictive-maintenance/actions/runs/36748913682).
+  [GitHub CI workflow](https://github.com/hoang-luan-le/energy-predictive-maintenance/actions/runs/36748913682).
 - Initial Milestone 7 uncertainty calibration uses 64 model-fitting,
   16 calibration, and 20 development-evaluation engines.
 - Prediction intervals covered 20/20 evaluation snapshots, with a

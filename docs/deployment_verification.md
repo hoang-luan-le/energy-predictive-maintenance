@@ -8,7 +8,7 @@
 - Model ID: `b85ac2f2-d912-4e35-979d-40c26d0adb87`; scikit-learn 1.7.2.
 - Model SHA-256: `2ae93b525c3fab7ba197a5e05012f26c7f8a7d70b620d26e0ec0c995545e73c4`.
 - Training asset SHA-256: `963b5e22825b34d8b21c69e1aeb4af3e647050eb672ee8834ba4b5d91d2de0f8`.
-- [Passing CI run](https://github.com/luanhoangle05/energy-predictive-maintenance/actions/runs/36748913682): full automated tests, Compose configuration validation, Docker build.
+- [Passing CI run](https://github.com/hoang-luan-le/energy-predictive-maintenance/actions/runs/36748913682): full automated tests, Compose configuration validation, Docker build.
 
 ## Numerical checks
 

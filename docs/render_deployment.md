@@ -17,7 +17,7 @@ change is required. Builds and API execution occur on Render, not the laptop.
 Keep these environment variables:
 
 ```text
-MODEL_URL=https://github.com/luanhoangle05/energy-predictive-maintenance/releases/download/v0.9.0-demo/development.joblib
+MODEL_URL=https://github.com/hoang-luan-le/energy-predictive-maintenance/releases/download/v0.9.0-demo/development.joblib
 MODEL_SHA256=2ae93b525c3fab7ba197a5e05012f26c7f8a7d70b620d26e0ec0c995545e73c4
 MODEL_PATH=/tmp/development.joblib
 ```

@@ -4,7 +4,7 @@ Keep the repository and its release private. Streamlit's GitHub source-control
 authorization permits cloning; runtime asset downloads need their own credential.
 
 1. In GitHub Settings → Developer settings → Personal access tokens → Fine-grained
-   tokens, create an expiring token owned by `luanhoangle05`. Select only
+   tokens, create an expiring token owned by `hoang-luan-le`. Select only
    `energy-predictive-maintenance`, with repository **Contents: Read-only**.
    No write permission is needed. Set a reminder to rotate it before expiration.
 2. Publish the authenticated-download code before restarting either service.

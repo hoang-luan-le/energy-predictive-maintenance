@@ -74,7 +74,7 @@ restart can clear session state; selector persistence applies within the session
 
 Use Python 3.10 and the existing setup commands in the README. Install
 `requirements-ops.txt`. Download `development.joblib` and `train_FD001.txt` from
-the [demo release](https://github.com/luanhoangle05/energy-predictive-maintenance/releases/tag/v0.9.0-demo)
+the [demo release](https://github.com/hoang-luan-le/energy-predictive-maintenance/releases/tag/v0.9.0-demo)
 to `models/` and `data/raw/cmapss/`, respectively. Check the SHA-256 values in
 [the verification record](deployment_verification.md) before loading the model.
 

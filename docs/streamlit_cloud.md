@@ -8,7 +8,7 @@ Set the following top-level entries in Streamlit's Secrets settings:
 
 ```toml
 API_URL = "https://energy-predictive-maintenance.onrender.com"
-DEMO_SOURCE_URL = "https://github.com/luanhoangle05/energy-predictive-maintenance/releases/download/v0.9.0-demo/train_FD001.txt"
+DEMO_SOURCE_URL = "https://github.com/hoang-luan-le/energy-predictive-maintenance/releases/download/v0.9.0-demo/train_FD001.txt"
 DEMO_SOURCE_SHA256 = "963b5e22825b34d8b21c69e1aeb4af3e647050eb672ee8834ba4b5d91d2de0f8"
 ```
 
