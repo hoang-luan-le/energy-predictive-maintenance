@@ -1,0 +1,55 @@
+tag,component,model_input,note
+sensor_0,environment,value,
+sensor_1,environment,circular,
+sensor_2,environment,circular,
+wind_speed_3,environment,value,
+wind_speed_4,environment,value,
+sensor_5,pitch system,value,flagged as an angle but stays within -5 to 90 so it never wraps
+sensor_6,hub,value,
+sensor_7,nacelle,value,
+sensor_8,converter,value,
+sensor_9,converter,value,
+sensor_10,converter,value,
+sensor_11,gearbox,value,
+sensor_12,gearbox,value,
+sensor_13,generator,value,
+sensor_14,generator,value,
+sensor_15,generator,value,
+sensor_16,generator,value,
+sensor_17,generator,value,
+sensor_18,generator,value,
+sensor_19,generator,value,
+sensor_20,grid connection,value,
+sensor_21,converter,value,
+sensor_22,grid connection,value,
+sensor_23,grid connection,value,
+sensor_24,grid connection,value,
+sensor_25,grid connection,value,
+sensor_26,grid connection,value,
+reactive_power_27,grid connection,value,
+reactive_power_28,grid connection,value,
+power_29,grid connection,value,
+power_30,grid connection,value,
+sensor_31,grid connection,value,
+sensor_32,grid connection,value,
+sensor_33,grid connection,value,
+sensor_34,grid connection,value,
+sensor_35,converter,value,
+sensor_36,converter,value,
+sensor_37,converter,value,
+sensor_38,transformer,value,
+sensor_39,transformer,value,
+sensor_40,transformer,value,
+sensor_41,hydraulic group,value,
+sensor_42,yaw system,circular,
+sensor_43,nacelle,value,
+sensor_44,grid connection,no,energy meter; repeats power
+sensor_45,grid connection,no,energy meter; repeats power
+sensor_46,grid connection,no,always zero
+sensor_47,grid connection,no,energy meter; repeats reactive power
+sensor_48,grid connection,no,energy meter; repeats reactive power
+sensor_49,grid connection,no,always zero
+sensor_50,grid connection,no,energy meter; repeats power
+sensor_51,grid connection,no,energy meter; repeats reactive power
+sensor_52,rotor,value,
+sensor_53,hub,value,

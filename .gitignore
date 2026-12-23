@@ -48,6 +48,9 @@ data/interim/*
 data/processed/*
 !data/processed/.gitkeep
 
+# Pipeline output (rebuilt from the raw archive)
+data/lake/
+
 # Generated model artifacts (retain directory marker)
 models/*
 !models/.gitkeep

@@ -21,7 +21,7 @@ The archive is not committed. Place it at `data/raw/care/CARE_To_Compare.zip`.
 | MD5 | `2547b58c21ac8c242d13232860cf500c` |
 | SHA-256 | `ca61379e98956d891041ad45c885109bd8a14199fde0688d0184a11c2d4194f1` |
 | Entries | 103 files, 19.99 GB uncompressed; all CRC checks pass |
-| Checked | 2026-12-21 |
+| Checked | 2026-12-21; MD5 matches the Zenodo v6 record |
 
 ## Contents
 
