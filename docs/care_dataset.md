@@ -40,6 +40,9 @@ Each wind farm folder (`Wind Farm A`, `B`, `C`) holds:
 Status IDs: 0 normal operation, 1 derated, 2 idling, 3 service, 4 downtime,
 5 other. 0 and 2 count as normal operation.
 
+In Wind Farm A, status 4 does not mean the turbine stopped. It marks the days
+around each logged fault and must never be used as a model input.
+
 Wind Farm A (first scope): 5 turbines, 22 datasets (12 anomaly, 10 normal),
 86 features, about 803 MB uncompressed. Sensor descriptions are in plain
 language, for example gearbox bearing and oil temperatures, generator bearing

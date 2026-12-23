@@ -47,9 +47,15 @@ separating files would leak.
 
 ### 2. The status code gives away the answer
 
-In 11 of the 12 fault windows, every row is marked as service or downtime. In all 10 normal files, every prediction row is marked normal. A model given
-`status_type_id` would score well without learning anything, so it is excluded
-from `train_normal` and `predict` and kept only in `predict_labels`.
+Status 4 is described as downtime, but in this farm it marks a block of about 17
+days around each logged fault. The dataset authors added it from the failure log
+so that training data could be filtered. Turbines were still producing power for
+43% to 97% of the rows in each fault window.
+
+In 11 of the 12 fault windows, every row is marked not normal. In all 10 normal
+files, every prediction row is marked normal. A model given `status_type_id` would
+score well without learning anything, so it is excluded from `train_normal` and
+`predict` and kept only in `predict_labels`.
 
 ### 3. One fault sits inside other files' "normal" training data
 
