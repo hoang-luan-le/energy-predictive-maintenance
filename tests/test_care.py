@@ -1,6 +1,7 @@
 """CARE score parts on cases small enough to check by hand."""
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from src.evaluation import care
@@ -59,3 +60,43 @@ def test_earliness_rewards_the_first_half():
     assert care.earliness(second) == pytest.approx(1 / 3, abs=0.01)
     assert care.earliness(first | second) == pytest.approx(1)
     assert care.earliness(first & second) == 0
+
+
+EVENTS = pd.DataFrame({
+    "event_id": [1, 2],
+    "event_label": ["anomaly", "normal"],
+    "event_start_id": [100, 0],
+    "event_end_id": [299, 299],
+})
+
+
+def predictions(fault_flags, normal_flags):
+    return pd.DataFrame({"event_id": [1] * 400 + [2] * 400, "id": list(range(400)) * 2,
+                         "flag": np.concatenate([fault_flags, normal_flags])})
+
+
+def score(fault_flags, normal_flags):
+    return care.care_score(care.score_events(EVENTS, predictions(fault_flags, normal_flags)))
+
+
+IN_WINDOW = (np.arange(400) >= 100) & (np.arange(400) <= 299)
+NOTHING, EVERYTHING = np.zeros(400, dtype=bool), np.ones(400, dtype=bool)
+
+
+def test_a_perfect_detector_scores_one():
+    assert score(IN_WINDOW, NOTHING)["care"] == pytest.approx(1)
+
+
+def test_never_alarming_and_always_alarming_both_score_zero():
+    assert score(NOTHING, NOTHING)["care"] == 0
+    assert score(EVERYTHING, EVERYTHING)["care"] == 0
+
+
+def test_an_alarm_after_the_fault_does_not_count():
+    late = np.arange(400) >= 300
+    assert not care.score_events(EVENTS, predictions(late, NOTHING))["alarm"].any()
+
+
+def test_missing_predictions_are_reported():
+    with pytest.raises(ValueError, match="Event 2"):
+        care.score_events(EVENTS, predictions(IN_WINDOW, NOTHING).query("event_id == 1"))
