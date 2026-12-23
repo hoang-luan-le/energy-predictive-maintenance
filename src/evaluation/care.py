@@ -50,3 +50,11 @@ def raises_alarm(flags: np.ndarray) -> bool:
 def reliability(is_fault: np.ndarray, alarmed: np.ndarray) -> float:
     """How well alarms separate faults from normal periods, one vote per event."""
     return coverage(alarmed, is_fault)
+
+
+def earliness(window_flags: np.ndarray) -> float:
+    """Reward flags in the first half of a fault window; credit then fades to zero."""
+    count = len(window_flags)
+    position = np.arange(count) / (count - 0.5)
+    weights = np.minimum(1, 2 * (1 - position))
+    return float(np.sum(window_flags * weights) / np.sum(weights))

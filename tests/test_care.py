@@ -51,3 +51,11 @@ def test_an_alarm_needs_twelve_hours_of_anomalies():
 def test_reliability_counts_events():
     # Two of three faults caught, one false alarm among two normal periods.
     assert care.reliability(flags("11100"), flags("11010")) == pytest.approx(2.5 / 3.75)
+
+
+def test_earliness_rewards_the_first_half():
+    first, second = flags("1" * 50 + "0" * 50), flags("0" * 50 + "1" * 50)
+    assert care.earliness(first) == pytest.approx(2 / 3, abs=0.01)
+    assert care.earliness(second) == pytest.approx(1 / 3, abs=0.01)
+    assert care.earliness(first | second) == pytest.approx(1)
+    assert care.earliness(first & second) == 0
