@@ -1,4 +1,0 @@
--r requirements.txt
--r requirements-serve.txt
-# Training-time tracking; not installed in the serving image.
-mlflow==3.16.1
