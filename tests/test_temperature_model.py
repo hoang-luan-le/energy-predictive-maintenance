@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from src.evaluation import run_temperature_model
 from src.models import temperature_model
 
 
@@ -50,3 +51,16 @@ def test_a_hot_part_is_flagged_and_a_healthy_or_cold_turbine_is_not(train, hot):
     assert temperature_model.flag_hot(train_excess, excess - 20, 24, 0.99).mean() == 0
     healthy = excess.assign(sensor_11=excess["sensor_11"] - 10)
     assert temperature_model.flag_hot(train_excess, healthy, 24, 0.99).mean() < 0.1
+
+
+def test_runner_flags_every_event_under_every_setting():
+    events = pd.DataFrame({"event_id": [1, 2]})
+
+    def load(event_id):
+        keys = {"event_id": event_id, "id": range(300)}
+        return (readings(4000, "2022-01-01", event_id),
+                readings(300, "2022-02-01", 9, 15 if event_id == 1 else 0).assign(**keys))
+    flags = run_temperature_model.flag_events(events, load)
+    assert list(flags) == run_temperature_model.SETTINGS
+    rate = flags[(6, 0.99)].groupby("event_id")["flag"].mean()
+    assert rate[1] > 0.95 and rate[2] < 0.1
