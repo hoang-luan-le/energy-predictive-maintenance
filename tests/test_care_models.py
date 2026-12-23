@@ -34,3 +34,9 @@ def test_coin_flip_is_repeatable_and_near_half():
     first = care_models.coin_flip(train, predict)
     assert (first == care_models.coin_flip(train, predict)).all()
     assert abs(first.mean() - 0.5) < 0.03
+
+
+def test_isolation_forest_catches_an_obvious_fault():
+    result = scores("forest", care_models.isolation_forest)
+    assert result["reliability"] == 1
+    assert result["accuracy"] > 0.8 and result["care"] > 0.9
