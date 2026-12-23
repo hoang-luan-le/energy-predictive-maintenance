@@ -20,6 +20,10 @@ TEMPERATURES = {
     "sensor_41": "Hydraulic oil",
 }
 
+# An average over a nearly empty window swings enough to look like a fault.
+MIN_FILLED = 0.9
+READINGS_PER_HOUR = 6
+
 
 def operating_conditions(readings: pd.DataFrame) -> pd.DataFrame:
     """Weather and load now, plus recent averages because parts heat up slowly."""
@@ -55,9 +59,13 @@ def heat_score(train_excess: pd.DataFrame, predict_excess: pd.DataFrame,
     """Average the excess over recent hours and keep the most unusual part.
 
     Each part is measured against its own normal spread, so parts are comparable.
+    Scoring continues from the training readings, and a part has no score until
+    its window is nearly full.
     """
-    train_recent = train_excess.rolling(f"{hours}h").mean()
-    predict_recent = predict_excess.rolling(f"{hours}h").mean()
+    needed = int(MIN_FILLED * hours * READINGS_PER_HOUR)
+    recent = (pd.concat([train_excess, predict_excess])
+              .rolling(f"{hours}h", min_periods=needed).mean())
+    train_recent, predict_recent = recent.iloc[:len(train_excess)], recent.iloc[len(train_excess):]
     spread = train_recent.std()
     return (train_recent / spread).max(axis=1), (predict_recent / spread).max(axis=1)
 
