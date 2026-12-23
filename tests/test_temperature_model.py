@@ -42,3 +42,11 @@ def test_missing_temperatures_stay_missing(train):
     gappy.loc[:9, "sensor_13"] = np.nan
     excess, _ = temperature_model.excess_heat(gappy, train.head(50))
     assert excess["sensor_13"].isna().sum() == 10
+
+
+def test_a_hot_part_is_flagged_and_a_healthy_or_cold_turbine_is_not(train, hot):
+    train_excess, excess = hot
+    assert temperature_model.flag_hot(train_excess, excess, 24, 0.99).mean() > 0.95
+    assert temperature_model.flag_hot(train_excess, excess - 20, 24, 0.99).mean() == 0
+    healthy = excess.assign(sensor_11=excess["sensor_11"] - 10)
+    assert temperature_model.flag_hot(train_excess, healthy, 24, 0.99).mean() < 0.1

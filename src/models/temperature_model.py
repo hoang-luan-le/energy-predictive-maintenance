@@ -48,3 +48,22 @@ def excess_heat(train: pd.DataFrame, predict: pd.DataFrame) -> tuple[pd.DataFram
         predict_excess[sensor] = (predict[sensor].to_numpy()
                                   - model.fit(inputs, actual).predict(predict_inputs))
     return train_excess, predict_excess
+
+
+def heat_score(train_excess: pd.DataFrame, predict_excess: pd.DataFrame,
+               hours: int) -> tuple[pd.Series, pd.Series]:
+    """Average the excess over recent hours and keep the most unusual part.
+
+    Each part is measured against its own normal spread, so parts are comparable.
+    """
+    train_recent = train_excess.rolling(f"{hours}h").mean()
+    predict_recent = predict_excess.rolling(f"{hours}h").mean()
+    spread = train_recent.std()
+    return (train_recent / spread).max(axis=1), (predict_recent / spread).max(axis=1)
+
+
+def flag_hot(train_excess: pd.DataFrame, predict_excess: pd.DataFrame,
+             hours: int, quantile: float) -> pd.Series:
+    """Flag readings hotter than the given share of the turbine's normal readings."""
+    normal, scored = heat_score(train_excess, predict_excess, hours)
+    return scored > normal.quantile(quantile)
