@@ -23,3 +23,8 @@ def coverage(flags: np.ndarray, in_window: np.ndarray) -> float:
     return f_beta(hits=np.sum(flags & in_window),
                   false_alarms=np.sum(flags & ~in_window),
                   misses=np.sum(~flags & in_window))
+
+
+def accuracy(flags: np.ndarray) -> float:
+    """Share of a normal period's readings that were correctly left unflagged."""
+    return float(1 - np.mean(flags))

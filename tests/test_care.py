@@ -23,3 +23,7 @@ def test_coverage(predicted, expected):
 
 def test_a_false_alarm_costs_more_than_a_miss():
     assert care.f_beta(5, 1, 0) < care.f_beta(5, 0, 1)
+
+
+def test_accuracy_is_the_share_left_unflagged():
+    assert care.accuracy(flags("0100")) == 0.75
