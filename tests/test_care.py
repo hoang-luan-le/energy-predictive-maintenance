@@ -40,3 +40,14 @@ def test_criticality_matches_the_step_by_step_definition():
         count = count + 1 if flag else max(count - 1, 0)
         expected.append(count)
     assert care.criticality(predicted).tolist() == expected
+
+
+def test_an_alarm_needs_twelve_hours_of_anomalies():
+    assert not care.raises_alarm(np.ones(71, dtype=bool))
+    assert care.raises_alarm(np.ones(72, dtype=bool))
+    assert not care.raises_alarm(np.tile([True, False], 500))
+
+
+def test_reliability_counts_events():
+    # Two of three faults caught, one false alarm among two normal periods.
+    assert care.reliability(flags("11100"), flags("11010")) == pytest.approx(2.5 / 3.75)

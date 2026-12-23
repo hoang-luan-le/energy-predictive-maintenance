@@ -9,6 +9,8 @@ import numpy as np
 
 # Below 1, so a false alarm costs more than a missed reading.
 BETA = 0.5
+# Readings above zero before an alarm is raised: 72 x 10 minutes = 12 hours.
+ALARM_AT = 72
 
 
 def f_beta(hits: int, false_alarms: int, misses: int) -> float:
@@ -38,3 +40,13 @@ def criticality(flags: np.ndarray) -> np.ndarray:
     steps = np.cumsum(np.where(flags, 1, -1))
     # Subtracting the lowest point so far is what stops the count at zero.
     return steps - np.minimum(np.minimum.accumulate(steps), 0)
+
+
+def raises_alarm(flags: np.ndarray) -> bool:
+    """Whether flags last long enough to alert someone."""
+    return bool(criticality(flags).max() >= ALARM_AT)
+
+
+def reliability(is_fault: np.ndarray, alarmed: np.ndarray) -> float:
+    """How well alarms separate faults from normal periods, one vote per event."""
+    return coverage(alarmed, is_fault)
