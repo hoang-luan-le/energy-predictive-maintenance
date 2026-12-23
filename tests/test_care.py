@@ -27,3 +27,16 @@ def test_a_false_alarm_costs_more_than_a_miss():
 
 def test_accuracy_is_the_share_left_unflagged():
     assert care.accuracy(flags("0100")) == 0.75
+
+
+def test_criticality_counts_up_down_and_stops_at_zero():
+    assert care.criticality(flags("0110001")).tolist() == [0, 1, 2, 1, 0, 0, 1]
+
+
+def test_criticality_matches_the_step_by_step_definition():
+    predicted = np.random.default_rng(0).random(2000) < 0.5
+    count, expected = 0, []
+    for flag in predicted:
+        count = count + 1 if flag else max(count - 1, 0)
+        expected.append(count)
+    assert care.criticality(predicted).tolist() == expected

@@ -28,3 +28,13 @@ def coverage(flags: np.ndarray, in_window: np.ndarray) -> float:
 def accuracy(flags: np.ndarray) -> float:
     """Share of a normal period's readings that were correctly left unflagged."""
     return float(1 - np.mean(flags))
+
+
+def criticality(flags: np.ndarray) -> np.ndarray:
+    """Count up for each flagged reading and down for each clear one, never below 0.
+
+    Isolated spikes fade away; only a lasting problem builds up.
+    """
+    steps = np.cumsum(np.where(flags, 1, -1))
+    # Subtracting the lowest point so far is what stops the count at zero.
+    return steps - np.minimum(np.minimum.accumulate(steps), 0)
