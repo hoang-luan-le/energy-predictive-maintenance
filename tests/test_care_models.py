@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from src.evaluation import run_care_baselines
-from src.evaluation.care import care_score
+from src.evaluation.care import care_score, score_events
 from src.models import care_models
 
 EVENTS = pd.DataFrame({"event_id": [1, 2], "event_label": ["anomaly", "normal"],
@@ -21,7 +21,8 @@ def load(event_id):
 
 
 def scores(name, detector):
-    return care_score(run_care_baselines.run({name: detector}, EVENTS, load)[name])
+    flags = run_care_baselines.run({name: detector}, EVENTS, load)[name]
+    return care_score(score_events(EVENTS, flags))
 
 
 def test_extreme_detectors_score_zero():

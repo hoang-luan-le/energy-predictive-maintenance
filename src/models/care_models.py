@@ -21,9 +21,9 @@ def coin_flip(train: pd.DataFrame, predict: pd.DataFrame) -> np.ndarray:
     return np.random.default_rng(len(train)).random(len(predict)) < 0.5
 
 
-def isolation_forest(train: pd.DataFrame, predict: pd.DataFrame) -> np.ndarray:
+def isolation_forest(train: pd.DataFrame, predict: pd.DataFrame, seed: int = 42) -> np.ndarray:
     """Flag readings that are easy to separate from normal ones (published settings)."""
     model = make_pipeline(
         SimpleImputer(strategy="median"), StandardScaler(), PCA(n_components=0.99),
-        IsolationForest(n_estimators=100, contamination=0.09, random_state=42))
+        IsolationForest(n_estimators=100, contamination=0.09, random_state=seed))
     return model.fit(train).predict(predict) == -1
