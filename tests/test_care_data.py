@@ -33,3 +33,9 @@ def test_each_turbine_is_tested_once_and_never_tuned_on(lake):
         assert turbine not in set(tuning["asset_id"])
         tested += test["event_id"].tolist()
     assert sorted(tested) == [0, 3, 71]
+
+
+def test_readings_from_another_logged_fault_are_dropped(lake):
+    # Event 71 trains across event 0's fault window: 6 of its 29 rows.
+    assert len(care_data.load_event_data(71, lake)[0]) == 23
+    assert len(care_data.load_event_data(71, lake, keep_known_faults=True)[0]) == 29

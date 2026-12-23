@@ -21,10 +21,16 @@ def load_events(lake: Path = LAKE) -> pd.DataFrame:
     return _read("events", lake)
 
 
-def load_event_data(event_id: int, lake: Path = LAKE) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return one event's normal training readings and the readings to score."""
+def load_event_data(event_id: int, lake: Path = LAKE,
+                    keep_known_faults: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return one event's normal training readings and the readings to score.
+
+    Training readings taken during another logged fault are dropped, because they
+    would teach a model that the fault is normal.
+    """
     where = f"event_id = {int(event_id)}"
-    return _read("train_normal", lake, where), _read("predict", lake, where)
+    train_where = where if keep_known_faults else f"{where} AND NOT in_known_fault"
+    return _read("train_normal", lake, train_where), _read("predict", lake, where)
 
 
 def model_inputs(readings: pd.DataFrame) -> pd.DataFrame:
