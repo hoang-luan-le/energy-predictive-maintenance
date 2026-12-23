@@ -27,3 +27,10 @@ def scores(name, detector):
 def test_extreme_detectors_score_zero():
     assert scores("nothing", care_models.flag_nothing)["care"] == 0
     assert scores("everything", care_models.flag_everything)["care"] == 0
+
+
+def test_coin_flip_is_repeatable_and_near_half():
+    train, predict = pd.DataFrame(index=range(10)), pd.DataFrame(index=range(5000))
+    first = care_models.coin_flip(train, predict)
+    assert (first == care_models.coin_flip(train, predict)).all()
+    assert abs(first.mean() - 0.5) < 0.03

@@ -10,3 +10,7 @@ def flag_nothing(train: pd.DataFrame, predict: pd.DataFrame) -> np.ndarray:
 
 def flag_everything(train: pd.DataFrame, predict: pd.DataFrame) -> np.ndarray:
     return np.ones(len(predict), dtype=bool)
+
+
+def coin_flip(train: pd.DataFrame, predict: pd.DataFrame) -> np.ndarray:
+    return np.random.default_rng(len(train)).random(len(predict)) < 0.5

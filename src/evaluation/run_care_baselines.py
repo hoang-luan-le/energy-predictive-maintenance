@@ -12,6 +12,7 @@ from src.models import care_models
 BASELINES = {
     "Flag nothing": care_models.flag_nothing,
     "Flag everything": care_models.flag_everything,
+    "Coin flip": care_models.coin_flip,
 }
 
 
