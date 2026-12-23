@@ -23,3 +23,13 @@ def test_events_carry_the_window_ids(lake):
     events = care_data.load_events(lake)
     assert events["event_id"].tolist() == [0, 3, 71]
     assert events["event_start_id"].eq(32).all()
+
+
+def test_each_turbine_is_tested_once_and_never_tuned_on(lake):
+    events = care_data.load_events(lake)
+    tested = []
+    for turbine, tuning, test in care_data.rotate_turbines(events):
+        assert set(test["asset_id"]) == {turbine}
+        assert turbine not in set(tuning["asset_id"])
+        tested += test["event_id"].tolist()
+    assert sorted(tested) == [0, 3, 71]

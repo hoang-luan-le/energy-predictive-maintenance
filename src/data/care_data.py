@@ -30,3 +30,13 @@ def load_event_data(event_id: int, lake: Path = LAKE) -> tuple[pd.DataFrame, pd.
 def model_inputs(readings: pd.DataFrame) -> pd.DataFrame:
     """Keep only the sensor columns."""
     return readings.drop(columns=[*KEYS, "in_known_fault"], errors="ignore")
+
+
+def rotate_turbines(events: pd.DataFrame):
+    """Yield (turbine, tuning events, test events), testing each turbine once.
+
+    Files from one turbine overlap in time, so a turbine is never on both sides.
+    """
+    for turbine in sorted(events["asset_id"].unique()):
+        is_test = events["asset_id"] == turbine
+        yield turbine, events[~is_test], events[is_test]
