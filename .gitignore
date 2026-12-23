@@ -40,20 +40,17 @@ Thumbs.db
 /output/
 .streamlit/secrets.toml
 
-# Project data (retain directory markers)
+# Project data (retain the raw folder)
 data/raw/*
 !data/raw/.gitkeep
 data/interim/*
-!data/interim/.gitkeep
 data/processed/*
-!data/processed/.gitkeep
 
 # Pipeline output (rebuilt from the raw archive)
 data/lake/
 
-# Generated model artifacts (retain directory marker)
+# Generated model artifacts
 models/*
-!models/.gitkeep
 *.pkl
 *.pickle
 *.joblib
@@ -65,10 +62,5 @@ mlartifacts/
 mlflow.db
 mlflow.db-*
 
-# Generated figures (retain directory marker)
+# Generated figures
 reports/figures/*
-!reports/figures/.gitkeep
-
-# NASA C-MAPSS raw dataset
-data/raw/cmapss/*
-!data/raw/cmapss/.gitkeep
