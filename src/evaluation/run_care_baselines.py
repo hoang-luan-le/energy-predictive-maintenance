@@ -1,7 +1,10 @@
 """Score the baseline detectors on Wind Farm A.
 
-Usage: python -m src.evaluation.run_care_baselines
+Usage: python -m src.evaluation.run_care_baselines [--keep-known-faults]
 """
+
+import argparse
+from functools import partial
 
 import pandas as pd
 
@@ -29,9 +32,19 @@ def run(detectors: dict, events: pd.DataFrame, load=load_event_data) -> dict[str
 
 
 def main() -> None:
-    scored = run(BASELINES, load_events())
-    summary = pd.DataFrame({name: care_score(events) for name, events in scored.items()}).T
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--keep-known-faults", action="store_true",
+                        help="train on readings from other logged faults, as published")
+    args = parser.parse_args()
+
+    events = load_events()
+    scored = run(BASELINES, events, partial(load_event_data, keep_known_faults=args.keep_known_faults))
+    summary = pd.DataFrame({name: care_score(result) for name, result in scored.items()}).T
     print(summary.round(3).to_string())
+
+    details = events[["asset_id", "event_id", "event_description"]].merge(scored["Isolation forest"])
+    print("\nIsolation forest, event by event")
+    print(details.sort_values(["asset_id", "event_id"]).round(3).to_string(index=False, na_rep="-"))
 
 
 if __name__ == "__main__":
