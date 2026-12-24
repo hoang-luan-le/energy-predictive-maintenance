@@ -59,7 +59,7 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 <header class="top">
 <svg class="scene" id="scene" viewBox="0 0 1280 780" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <div class="wrap">
-<nav aria-label="Sections"><a href="#problem">Problem</a><a href="#data">Data</a><a href="#pipeline">Pipeline</a><a href="#patterns">Patterns</a></nav>
+<nav aria-label="Sections"><a href="#problem">Problem</a><a href="#data">Data</a><a href="#pipeline">Pipeline</a><a href="#patterns">Patterns</a><a href="#results">Results</a></nav>
 <div class="pitch">
 <h1>Can sensor data warn us before a wind turbine fails?</h1>
 <p>A data pipeline for five real turbines, and two warning models tested on it. The pipeline works. The models don’t, and the data shows why.</p>
@@ -233,6 +233,32 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 <p class="note" style="margin-top:20px;color:#a9c0cc">Numbers show each bearing’s 30-day typical value, in °C above or below the other turbines. This was found with hindsight on two faults, so it is an idea to test and not a warning system.</p>
 </div>
 </section>
+<svg class="hill" viewBox="0 0 1280 120" preserveAspectRatio="none" aria-hidden="true" style="background:var(--night)"><path d="M0 40C240 100 420 12 700 48S1080 104 1280 36V121H0Z" fill="var(--air)"/></svg>
+<div class="band air">
+<style>
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin-top:52px;grid-template-rows:repeat(7,auto)}
+.way{grid-row:span 7;display:grid;grid-template-rows:subgrid;background:#f3fafd;border-radius:16px;padding:28px 26px 30px}
+.way>*{padding-bottom:24px}.way>:last-child{padding-bottom:0}
+.way svg{display:block;width:100%;height:120px}
+.way h3{font-size:27px;line-height:1.15}
+.way small{display:block;font-size:16px;color:var(--quiet);margin-bottom:4px}
+.way p{font-size:17px;line-height:1.5}
+.way .l{display:block;font-size:16px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.race{position:relative;height:22px;background:var(--track);border-radius:5px;overflow:hidden}
+.race i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.race b{position:absolute;inset:0 auto;width:4px;background:var(--orange);left:95%}
+.pips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0}
+.pips li{width:17px;height:17px;border-radius:50%;background:var(--track)}
+.end{font:700 26px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--ink)}
+.end+p{margin-top:4px}
+@media(max-width:900px){.cmp{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:20px}.way{grid-row:auto;grid-template-rows:none}}
+</style>
+<section id="results" class="wrap">
+<div class="in-up"><h2>Three ways to spot a fault, and none is good enough</h2>
+<p class="lead">With only 12 faults, a detector that guesses can score well by luck. So the pass rule came first: do better than at least 95% of 1,000 runs where the fault labels are shuffled.</p></div>
+<div class="cmp in-up" id="models"></div>
+</section>
+</div>
 </main>
 
 <style>
@@ -363,6 +389,20 @@ $('play').addEventListener('click', () => {
 $('when').addEventListener('input', (e) => { stop(); week = +e.target.value; showTime(); });
 $('picks').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { pick = +b.dataset.id; show(); } });
 document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.end !== end) { stop(); end = b.dataset.end; pick = BAD[end].id; week = end === 'far' ? 53 : 83; show(); } });
+
+/* Results */
+const pips = (n, sure, maybe, c, soft) => `<ul class="pips" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<li${i < maybe ? ` style="background:${i < sure ? c : soft}"` : ''}></li>`).join('')}</ul>`;
+const B = '#257de0', b2 = '#a5cbf6', O = '#f47230', o2 = '#fbc3a4', K = '#11242e';
+const art = {
+  forest: `<svg viewBox="0 0 300 120" role="img" aria-label="A cluster of points and one point far away, cut off by two lines">${[[70,52],[88,70],[104,48],[96,88],[120,66],[78,80],[134,84],[112,98],[140,56],[60,68],[124,40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${B}"/>`).join('')}<path d="M196 8V112M196 60H292" stroke="${K}" stroke-width="2.5"/><circle cx="246" cy="34" r="9" fill="${O}"/></svg>`,
+  boost: `<svg viewBox="0 0 300 120" role="img" aria-label="Expected and actual temperature lines that move apart"><path d="M8 84C50 60 80 92 120 74S190 62 220 70 270 76 292 68" fill="none" stroke="${B}" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/><path d="M8 86C50 62 80 94 120 72S180 40 220 28 270 22 292 18" fill="none" stroke="${O}" stroke-width="4.5" stroke-linecap="round"/><text x="8" y="112" font-size="15" fill="${K}">Expected</text><text x="292" y="50" text-anchor="end" font-size="15" fill="${K}">Actual</text></svg>`,
+  auto: `<svg viewBox="0 0 300 120" role="img" aria-label="Many inputs squeezed into four numbers and rebuilt">${[[30, 9, 11], [90, 6, 11], [150, 4, 11], [210, 6, 11], [270, 9, 11]].map(([x, n], c) => Array.from({ length: n }, (_, i) => `<circle cx="${x}" cy="${60 + (i - (n - 1) / 2) * 12.5}" r="5" fill="${c === 2 ? O : B}"/>`).join('')).join('')}<path d="M42 14L138 36M42 106L138 84M162 36L258 14M162 84L258 106" stroke="${K}" stroke-width="1.5"/></svg>`
+};
+$('models').innerHTML = [
+  ['forest', 'Simple baseline', 'Isolation forest', 'Flags readings that are easy to separate from the rest.', 'All 49 sensor inputs', 99, 'Caught 2 to 3 of 12 faults', pips(12, 2, 3, B, b2), 'No false alarms in 10', pips(10, 0, 0, O), 'Passed for the wrong reason', 'It scored just as well with only weather, power, speed and blade angle. It wasn’t watching the parts.'],
+  ['boost', 'Model one', 'Gradient boosting', 'Predicts how warm each part should be, then compares it with the real temperature.', 'Weather and load, for 12 part temperatures', 29, 'Caught 2 of 12 faults', pips(12, 2, 2, B), 'False alarms in 4 of 10', pips(10, 4, 4, O), 'Rejected', 'Far below the 95% it needed.'],
+  ['auto', 'Model two', 'Autoencoder', 'A neural network squeezes the sensors into four numbers and rebuilds them. Odd readings rebuild badly.', 'All 49 sensor inputs, over five runs', 49, 'Caught 1 to 3 of 12 faults', pips(12, 1, 3, B, b2), 'False alarms in 1 to 5 of 10', pips(10, 1, 5, O, o2), 'Rejected', 'No better than chance.']
+].map(([a, role, name, idea, uses, p, c, cp, f, fp, end, why]) => `<article class="way"><div>${art[a]}</div><div><small>${role}</small><h3>${name}</h3></div><p><span class="l">The idea</span>${idea}</p><p><span class="l">What it looks at</span>${uses}</p><div><span class="l">Beat ${p}% of shuffled runs</span><div class="race" role="img" aria-label="Beat ${p}% of shuffled runs. The line marks the 95% it needed."><i style="width:${p}%"></i><b></b></div></div><div><span class="l">${c}</span>${cp}<span class="l" style="margin-top:16px">${f}</span>${fp}</div><div><div class="end">${end}</div><p>${why}</p></div></article>`).join('');
 
 /* Draw charts at the size they are shown */
 const sized = new ResizeObserver(() => { drawDots(); drawLines(); });
