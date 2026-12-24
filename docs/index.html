@@ -159,6 +159,9 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 .axis{display:flex;justify-content:space-between;font-size:16px;color:var(--quiet);margin-top:8px}
 .sheet{background:#f3fafd;border-radius:16px;padding:32px 36px}
 @media(max-width:900px){.sheet{padding:22px 20px}}
+.heat{display:grid;gap:4px;min-width:760px}
+.heat>div{display:grid;grid-template-columns:92px repeat(24,minmax(0,1fr));gap:4px;align-items:center;font-size:17px;color:var(--ink)}
+.heat span{height:32px;border-radius:3px;display:grid;place-items:center;font-size:14px;font-weight:500}
 @media(max-width:900px){.find{grid-column:span 6}.find.wide{grid-template-columns:minmax(0,1fr);padding:26px}}
 @media(prefers-reduced-motion:reduce){.js .hist i{transform:none}}
 </style>
@@ -171,6 +174,9 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 <article class="find"><svg viewBox="0 0 300 104" role="img" aria-label="Two identical curves, one shifted later by one day."><path d="M6 78C40 78 48 26 82 26S124 78 158 78 200 40 222 40 250 66 262 66" fill="none" stroke="#257de0" stroke-width="4" stroke-linecap="round"/><path d="M38 78C72 78 80 26 114 26S156 78 190 78 232 40 254 40 282 66 294 66" fill="none" stroke="#f47230" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/><path d="M82 12H114M82 7V17M114 7V17" stroke="#11242e" stroke-width="2"/><text x="124" y="17" font-size="15" fill="#11242e">1 day</text></svg><div><h3>Two files that ran a day ahead</h3><p>They disagreed with the rest by exactly one day, until the pipeline corrected them.</p></div></article>
 <article class="find"><svg viewBox="0 0 300 104" role="img" aria-label="A strip of data labelled normal with a hidden fault inside it."><rect x="0" y="40" width="300" height="34" rx="5" fill="#a9cdf3"/><rect x="196" y="40" width="26" height="34" fill="#f47230"/><text x="0" y="28" font-size="15" fill="#11242e">Labelled “normal”</text><text x="209" y="96" font-size="15" text-anchor="middle" fill="#11242e">A bearing failure</text></svg><div><h3>A fault labelled as normal</h3><p>One failure was hiding in the data the models would have learned from.</p></div></article>
 </div>
+<div class="in-up" style="margin-top:20px"><div class="sheet"><h3 style="margin-bottom:20px;font-size:26px">1% of readings are missing, and most months are nearly complete</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Missing readings by month"><div class="heat" id="heat"></div></div>
+<p class="note" style="margin-top:14px">Share of readings missing each month, December 2021 to November 2023. Darker means more. Blank means not recorded.</p></div></div>
 </section>
 </div>
 </main>
@@ -226,6 +232,15 @@ $('leak').innerHTML = Array.from({ length: 22 }, (_, i) => { const x = i * 13 + 
 /* 205 degrees */
 const HIST = { 10: 11, 15: 862, 20: 3449, 25: 5105, 30: 4467, 35: 4464, 40: 5284, 45: 4309, 50: 3496, 55: 4142, 60: 4637, 65: 4055, 70: 2735, 75: 2167, 80: 2159, 85: 1929, 90: 1448, 95: 744, 145: 1, 185: 1, 190: 1, 205: 690 };
 $('hist').innerHTML = Array.from({ length: 40 }, (_, i) => { const n = HIST[10 + i * 5] || 0; return `<i${i === 39 ? ' class="x"' : ''} style="--i:${i};height:${n ? Math.max(n / 5284 * 100, .8) : 0}%"></i>`; }).join('');
+
+/* Missing readings */
+const MISSING = {
+  0: [0,0,0,.2,0,.6,0,0,3.3,.4,.7,.6,0,.2,0,.1,0,0,.4,3.3,1.1,.7,0,N], 10: [0,0,0,.3,0,.8,.4,.3,4,.7,.8,.2,.1,1,0,.1,0,0,.3,3.2,.1,0,.6,.4],
+  11: [N,N,N,N,0,.6,0,.1,3.9,.4,.8,0,0,0,0,.1,0,.6,.4,4.9,.4,0,N,N], 13: [N,N,N,.2,0,.6,0,.3,4,0,.8,0,0,0,0,.1,0,.5,.3,3.2,.1,.2,N,N],
+  21: [N,N,N,N,0,.6,0,35.8,3.3,.4,3,4.6,0,0,0,.1,0,0,.4,3.2,.2,.1,0,N]
+};
+const shade = (v) => v === N ? 'none' : v < .5 ? '#dce7ec' : v < 2 ? '#b6d5f8' : v < 10 ? '#6aabf1' : '#0f4a96;color:#fff';
+$('heat').innerHTML = IDS.map((id) => `<div>Turbine ${id}${MISSING[id].map((v, i) => { const m = MONTHS[(i + 11) % 12] + ' ' + (i === 0 ? 2021 : i < 13 ? 2022 : 2023); return `<span style="background:${shade(v)}" title="${m}: ${v === N ? 'not recorded' : v + '% missing'}">${v >= 2 ? Math.round(v) + '%' : ''}</span>`; }).join('')}</div>`).join('');
 
 /* Content arrives as it is scrolled to, once */
 for (const g of document.querySelectorAll('.in-up,.grow')) [...(g.id === 'tl' ? g.querySelectorAll('span') : g.children)].forEach((c, i) => c.style.setProperty('--i', i));
