@@ -59,7 +59,7 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 <header class="top">
 <svg class="scene" id="scene" viewBox="0 0 1280 780" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <div class="wrap">
-<nav aria-label="Sections"><a href="#problem">Problem</a><a href="#data">Data</a><a href="#pipeline">Pipeline</a></nav>
+<nav aria-label="Sections"><a href="#problem">Problem</a><a href="#data">Data</a><a href="#pipeline">Pipeline</a><a href="#patterns">Patterns</a></nav>
 <div class="pitch">
 <h1>Can sensor data warn us before a wind turbine fails?</h1>
 <p>A data pipeline for five real turbines, and two warning models tested on it. The pipeline works. The models don’t, and the data shows why.</p>
@@ -178,7 +178,15 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 <div class="scroll" tabindex="0" role="region" aria-label="Missing readings by month"><div class="heat" id="heat"></div></div>
 <p class="note" style="margin-top:14px">Share of readings missing each month, December 2021 to November 2023. Darker means more. Blank means not recorded.</p></div></div>
 </section>
-</div>
+<style>
+.dots{margin-top:40px}
+.dots svg{display:block;width:100%;height:250px;overflow:visible}
+</style>
+<section id="patterns" class="wrap">
+<div class="in-up"><h2>Most faults look just like a healthy turbine</h2>
+<p class="lead">Each dot is one period. It shows how many readings ran unusually hot for the weather and load. Only two of the 12 faults stand out.</p></div>
+<div class="dots sheet"><svg id="dots" role="img" aria-label="Ten healthy periods range from 2 to 9 percent unusually hot readings. Ten of the twelve faults range from 0 to 9 percent. The other two reach 16 and 32 percent."></svg></div>
+</section></div>
 </main>
 
 <style>
@@ -242,6 +250,21 @@ const MISSING = {
 const shade = (v) => v === N ? 'none' : v < .5 ? '#dce7ec' : v < 2 ? '#b6d5f8' : v < 10 ? '#6aabf1' : '#0f4a96;color:#fff';
 $('heat').innerHTML = IDS.map((id) => `<div>Turbine ${id}${MISSING[id].map((v, i) => { const m = MONTHS[(i + 11) % 12] + ' ' + (i === 0 ? 2021 : i < 13 ? 2022 : 2023); return `<span style="background:${shade(v)}" title="${m}: ${v === N ? 'not recorded' : v + '% missing'}">${v >= 2 ? Math.round(v) + '%' : ''}</span>`; }).join('')}</div>`).join('');
 
+/* Faults and healthy periods */
+const HEALTHY = [1.8, 2.1, 2.4, 2.7, 3.2, 3.8, 5.1, 7.9, 8.1, 9], FAULTS = [0, .6, 1.7, 3.3, 3.4, 4.3, 5.4, 5.5, 8.5, 8.6, 16.4, 31.9];
+const drawDots = () => {
+  const svg = $('dots'), w = svg.clientWidth, small = w < 600, r = small ? 6 : 9, left = small ? 8 : 170;
+  const x = (v) => left + v / 33 * (w - left - 16);
+  const row = (vals, y, color) => { const put = []; return vals.map((v) => { let l = 0; while (put.some((p) => p.l === l && Math.abs(x(p.v) - x(v)) < 2 * r + 1)) l++; put.push({ v, l }); return `<circle cx="${x(v)}" cy="${y - l * (2 * r + 2)}" r="${r}" fill="${color}"/>`; }).join(''); };
+  const label = (t, y) => `<text x="0" y="${small ? y + 28 : y + 6}" font-size="17" font-weight="500" fill="#11242e">${t}</text>`;
+  svg.innerHTML = (small ? [0, 10, 20, 30] : [0, 5, 10, 15, 20, 25, 30]).map((v) => `<path d="M${x(v)} 10V206" stroke="#c9dae3"/><text x="${x(v)}" y="238" text-anchor="${v ? 'middle' : 'start'}" font-size="15" fill="#47585f">${v}%</text>`).join('')
+    + label('12 faults', 76) + label('10 healthy periods', 172) + row(FAULTS, 76, '#f47230') + row(HEALTHY, 172, '#257de0')
+    + `<text x="${x(16.4)}" y="${small ? 56 : 52}" text-anchor="middle" font-size="16" fill="#11242e">${small ? 'Bearing' : 'Generator bearing'}</text><text x="${x(31.9) + (small ? 12 : 16)}" y="${small ? 56 : 52}" text-anchor="end" font-size="16" fill="#11242e">Hydraulics</text>`;
+};
+
+/* Draw charts at the size they are shown */
+const sized = new ResizeObserver(drawDots);
+drawDots(); sized.observe(document.body);
 /* Content arrives as it is scrolled to, once */
 for (const g of document.querySelectorAll('.in-up,.grow')) [...(g.id === 'tl' ? g.querySelectorAll('span') : g.children)].forEach((c, i) => c.style.setProperty('--i', i));
 const arrive = [...document.querySelectorAll('.in-up,.grow,.flow')];
