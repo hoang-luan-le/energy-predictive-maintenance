@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import run_temperature_model
-from src.models import temperature_model
+from src.evaluation import tune_alarms
+from src.models import normal_behaviour, temperature_model
 
 
 def readings(rows, start, seed, extra_heat=0.0):
@@ -47,17 +47,17 @@ def test_missing_temperatures_stay_missing(train):
 
 def test_a_hot_part_is_flagged_and_a_healthy_or_cold_turbine_is_not(train, hot):
     train_excess, excess = hot
-    assert temperature_model.flag_hot(train_excess, excess, 24, 0.99).mean() > 0.95
-    assert temperature_model.flag_hot(train_excess, excess - 20, 24, 0.99).mean() == 0
+    assert normal_behaviour.flag_high(train_excess, excess, 24, 0.99).mean() > 0.95
+    assert normal_behaviour.flag_high(train_excess, excess - 20, 24, 0.99).mean() == 0
     healthy = excess.assign(sensor_11=excess["sensor_11"] - 10)
-    assert temperature_model.flag_hot(train_excess, healthy, 24, 0.99).mean() < 0.1
+    assert normal_behaviour.flag_high(train_excess, healthy, 24, 0.99).mean() < 0.1
 
 
 def test_no_flags_until_the_average_has_enough_readings(train, hot):
     train_excess, excess = hot
     # Same readings a month later: nothing recent to average with at the start.
     after_gap = excess.set_axis(excess.index + pd.Timedelta(days=30))
-    flags = temperature_model.flag_hot(train_excess, after_gap, 24, 0.99)
+    flags = normal_behaviour.flag_high(train_excess, after_gap, 24, 0.99)
     needed = int(0.9 * 24 * 6)
     assert not flags.iloc[:needed - 1].any()
     assert flags.iloc[needed:].mean() > 0.95
@@ -70,7 +70,7 @@ def test_runner_flags_every_event_under_every_setting():
         keys = {"event_id": event_id, "id": range(300)}
         return (readings(4000, "2022-01-01", event_id),
                 readings(300, "2022-01-28 18:40", 9, 15 if event_id == 1 else 0).assign(**keys))
-    flags = run_temperature_model.flag_events(events, load)
-    assert list(flags) == run_temperature_model.SETTINGS
+    flags = tune_alarms.flag_events(events, temperature_model.excess_heat, load)
+    assert list(flags) == tune_alarms.SETTINGS
     rate = flags[(6, 0.99)].groupby("event_id")["flag"].mean()
     assert rate[1] > 0.95 and rate[2] < 0.1
