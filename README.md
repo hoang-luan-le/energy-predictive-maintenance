@@ -16,6 +16,8 @@ rejected, so there is no working fault predictor yet.
 sensor data. This project uses Wind Farm A: 5 turbines with one reading every 10
 minutes, 12 logged faults and 10 normal periods.
 
+![Timeline of the 22 source files, grouped by turbine](docs/images/files_overlap.png)
+
 ## Pipeline
 
 ```text
@@ -34,7 +36,7 @@ pass, so a failed build never leaves half-finished data behind.
 What the checks found, from the [data-quality report](docs/gate1_data_quality.md):
 
 - The 22 source files overlap heavily. They hold 425,000 distinct readings, so
-  models are tested on whole turbines and not on separate files.
+  alarm settings are chosen on four turbines and scored on the fifth.
 - The status code gives away the answer, so models never see it.
 - Two files ran exactly one day ahead of the others.
 - 205 °C was a sensor fault code, not a temperature.
@@ -58,6 +60,21 @@ turned out to react mainly to weather and load. The temperature model first scor
 0.60, but one catch looked too good and turned out to be a bug. The
 [Gate 2 report](docs/gate2_report.md) has the details.
 
+![Share of unusually hot readings in fault and healthy periods](docs/images/faults_look_healthy.png)
+
+## A better place to look
+
+Each model learned only from its own turbine's past. If a part has always run hot,
+that looks normal. Going [back to the data](notebooks/explore_wind_farm_a.ipynb)
+and comparing turbines with each other showed something the models could not see:
+both generator bearings that failed had run hotter than the same bearing on the
+other turbines.
+
+![Generator bearing temperatures compared with the other turbines](docs/images/bearings_vs_fleet.png)
+
+This is an idea and not a result. It rests on two faults and was found with
+hindsight, so it still has to be tested on turbines that had no part in it.
+
 ## Run it
 
 Needs Python 3.10 or newer. Download the [dataset](docs/care_dataset.md) to
@@ -79,6 +96,7 @@ python -m src.evaluation.run_autoencoder
 | `src/pipeline.py`, `sql/` | The bronze, silver and gold build |
 | `src/data/`, `src/models/` | Loading the gold tables, and the detectors |
 | `src/evaluation/` | CARE score, pass rule, alarm tuning and scoring runs |
+| `notebooks/` | The charts, and the search for a better sign of faults |
 | `configs/` | Which component each sensor belongs to |
 | `docs/` | Dataset notes, data-quality report, pass rule and model report |
 

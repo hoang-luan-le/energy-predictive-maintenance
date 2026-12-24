@@ -40,6 +40,12 @@ used to change any model.
   weather, power, speed and blade angle, it scores 0.603. Given only the other
   sensors, it scores 0.544. Its result says little about the condition of the
   parts.
+- **One of the temperature model's two catches came too late.** Its alarm for event
+  40 fired about two days after that turbine had already stopped.
+- **The models only knew their own turbine.** Both failed generator bearings ran
+  hotter than the same bearing on the other turbines, which these models could not
+  see. The [notebook](../notebooks/explore_wind_farm_a.ipynb) shows this. It was
+  found with hindsight and has not been tested.
 
 ## Limits
 
