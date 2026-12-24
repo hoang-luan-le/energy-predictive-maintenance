@@ -52,7 +52,7 @@ can reach 0.65 by luck.
 |---|---:|---:|---:|---|
 | Coin flip | 0.49 | - | - | Baseline |
 | Isolation forest (5 seeds) | 0.59 | 2 to 3 of 12 | 0 of 10 | Weak |
-| Temperature model | 0.49 | 2 of 12 | 4 of 10 | Failed |
+| Temperature model (gradient boosting) | 0.49 | 2 of 12 | 4 of 10 | Failed |
 | Autoencoder (5 seeds) | 0.49 | 1 to 3 of 12 | 1 to 5 of 10 | Failed |
 
 Most of the 12 faults hardly show in 10-minute averages, and the isolation forest
