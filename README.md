@@ -7,8 +7,8 @@ The project has two parts: a data pipeline that turns raw SCADA files into
 checked, model-ready tables, and an honest test of whether a model can really
 warn about faults early.
 
-**Status:** the data pipeline is finished. Models are being tested, and none has
-been chosen yet.
+**Status:** the data pipeline is finished. Two models were tested and both were
+rejected, so there is no working fault predictor yet.
 
 ## Data
 
@@ -39,7 +39,7 @@ What the checks found, from the [data-quality report](docs/gate1_data_quality.md
 - Two files ran exactly one day ahead of the others.
 - 205 °C was a sensor fault code, not a temperature.
 
-## Model results so far
+## Model results
 
 Models are scored with the benchmark's CARE score, which rewards catching faults
 early and penalizes false alarms. The [pass rule](docs/gate2_pass_rule.md) was
@@ -49,13 +49,14 @@ can reach 0.65 by luck.
 | Model | CARE | Faults caught | False alarms | Result |
 |---|---:|---:|---:|---|
 | Coin flip | 0.49 | - | - | Baseline |
-| Isolation forest (5 seeds) | 0.59 | 2 to 3 of 12 | 0 of 10 | Real but weak |
+| Isolation forest (5 seeds) | 0.59 | 2 to 3 of 12 | 0 of 10 | Weak |
 | Temperature model | 0.49 | 2 of 12 | 4 of 10 | Failed |
-| Autoencoder | - | - | - | Not built yet |
+| Autoencoder (5 seeds) | 0.49 | 1 to 3 of 12 | 1 to 5 of 10 | Failed |
 
-The temperature model first scored 0.60. One of its catches looked too good and
-turned out to be a bug: it was averaging over too few readings. The corrected
-model failed the rule and was rejected.
+Most of the 12 faults hardly show in 10-minute averages, and the isolation forest
+turned out to react mainly to weather and load. The temperature model first scored
+0.60, but one catch looked too good and turned out to be a bug. The
+[Gate 2 report](docs/gate2_report.md) has the details.
 
 ## Run it
 
@@ -68,6 +69,7 @@ python -m pytest
 python -m src.pipeline build
 python -m src.evaluation.run_care_baselines
 python -m src.evaluation.run_temperature_model
+python -m src.evaluation.run_autoencoder
 ```
 
 ## Repository
@@ -78,7 +80,7 @@ python -m src.evaluation.run_temperature_model
 | `src/data/`, `src/models/` | Loading the gold tables, and the detectors |
 | `src/evaluation/` | CARE score, pass rule, alarm tuning and scoring runs |
 | `configs/` | Which component each sensor belongs to |
-| `docs/` | Dataset notes, data-quality report and pass rule |
+| `docs/` | Dataset notes, data-quality report, pass rule and model report |
 
 ## Earlier version
 
