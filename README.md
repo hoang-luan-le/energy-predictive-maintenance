@@ -3,6 +3,9 @@
 Finding signs of wind-turbine faults in real sensor data before the turbine
 breaks down.
 
+**[See the project page](https://hoang-luan-le.github.io/energy-predictive-maintenance/)**
+for the whole story with charts.
+
 The project has two parts: a data pipeline that turns raw SCADA files into
 checked, model-ready tables, and an honest test of whether a model can really
 warn about faults early.
@@ -98,7 +101,7 @@ python -m src.evaluation.run_autoencoder
 | `src/evaluation/` | CARE score, pass rule, alarm tuning and scoring runs |
 | `notebooks/` | The charts, and the search for a better sign of faults |
 | `configs/` | Which component each sensor belongs to |
-| `docs/` | Dataset notes, data-quality report, pass rule and model report |
+| `docs/` | Dataset notes, data-quality report, pass rule, model report and the project page (`index.html`) |
 
 ## Earlier version
 
