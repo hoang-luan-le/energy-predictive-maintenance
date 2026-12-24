@@ -104,9 +104,7 @@ python -m src.evaluation.run_autoencoder
 
 Version 1 predicted the remaining life of simulated jet engines from NASA data.
 It is kept under the
-[`v1-cmapss` tag](https://github.com/hoang-luan-le/energy-predictive-maintenance/tree/v1-cmapss),
-and its [live demo](https://energy-predictive-maintenance-ndqczb3hrdm2xfgxvzvvqj.streamlit.app/)
-is still online.
+[`v1-cmapss` tag](https://github.com/hoang-luan-le/energy-predictive-maintenance/tree/v1-cmapss).
 
 ## License
 
