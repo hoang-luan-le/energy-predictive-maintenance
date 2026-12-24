@@ -59,7 +59,7 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 <header class="top">
 <svg class="scene" id="scene" viewBox="0 0 1280 780" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <div class="wrap">
-<nav aria-label="Sections"><a href="#problem">Problem</a><a href="#data">Data</a></nav>
+<nav aria-label="Sections"><a href="#problem">Problem</a><a href="#data">Data</a><a href="#pipeline">Pipeline</a></nav>
 <div class="pitch">
 <h1>Can sensor data warn us before a wind turbine fails?</h1>
 <p>A data pipeline for five real turbines, and two warning models tested on it. The pipeline works. The models don’t, and the data shows why.</p>
@@ -116,7 +116,31 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 <div role="img" aria-label="Timeline of the 22 files. Files from the same turbine cover mostly the same months."><div class="tl grow" id="tl"></div><div class="years"><span></span><span>2022</span><span>2023</span></div></div>
 <div class="key"><span><i style="background:var(--orange)"></i>Fault</span><span><i style="background:var(--blue)"></i>Healthy period</span><span><i style="background:#a9c3d1"></i>Rest of the file</span></div>
 </section>
-</div>
+<style>
+.flow{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 88px}
+.flow li{position:relative}
+.tank{position:relative;height:210px;border:4px solid var(--ink);border-radius:14px;background:#f3fafd;overflow:hidden}
+.tank i{position:absolute;inset:auto 0 0;height:calc(var(--n)*100%);background:var(--c);transform-origin:50% 100%}
+.tank b{position:absolute;left:0;right:0;top:14px;text-align:center;font:700 34px/1 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--t,var(--ink))}
+.pipe{position:absolute;right:100%;width:88px;top:150px;height:18px;border-block:4px solid var(--ink);background:#f3fafd;overflow:hidden}
+.pipe::before{content:"";position:absolute;inset:2px 0;background:radial-gradient(circle,var(--blue) 3.2px,transparent 3.6px) 0 50%/22px 100% repeat-x;width:calc(100% + 22px);left:-22px;animation:run 1.1s linear infinite}
+@keyframes run{to{transform:translateX(22px)}}
+.gate{position:absolute;right:calc(100% + 12px);width:64px;top:92px;text-align:center;font-size:15px;line-height:1.2;color:var(--ink);font-weight:500}
+.gate svg{display:block;margin:0 auto 4px}
+.flow h3{margin-top:18px;font-size:24px}
+.flow p{font-size:17px;line-height:1.45;margin-top:2px}
+.js .flow .tank i{transform:scaleY(0)}
+.js .flow.on .tank i{transform:none;transition:transform 1000ms var(--ease-in-out) calc(var(--i,0)*220ms + 200ms)}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr);gap:74px}.flow li{display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:22px;align-content:center}.tank{height:132px;grid-row:1/3}.tank b{font-size:26px;top:10px}.flow h3{margin:0;align-self:end}.pipe{right:auto;left:51px;top:-74px;width:18px;height:74px;border-block:0;border-inline:4px solid var(--ink)}.pipe::before{inset:0 auto 0 50%;left:0;width:100%;height:calc(100% + 22px);top:-22px;background:radial-gradient(circle,var(--blue) 3.2px,transparent 3.6px) 50% 0/100% 22px repeat-y;animation-name:drop}.gate{right:auto;left:84px;top:-52px;width:auto;display:flex;align-items:center;gap:8px;font-size:16px}.gate svg{margin:0}}
+@keyframes drop{to{transform:translateY(22px)}}
+@media(prefers-reduced-motion:reduce){.js .flow .tank i{transform:none}}
+</style>
+<section id="pipeline" class="wrap">
+<div class="in-up"><h2>One command turns raw files into data you can trust</h2>
+<p class="lead">Data flows through three layers, built with Python and DuckDB SQL. It has to pass the checks at each gate. If one fails, the flow stops and the old data stays in place.</p></div>
+<ol class="flow" id="flow"></ol>
+<p class="note" style="margin-top:28px">How full each tank is shows its size on disk.</p>
+</section></div>
 </main>
 
 <style>
@@ -156,6 +180,13 @@ const FILES = {
 const pct = (s) => (T(s) - T('21-12-31')) / (T('23-12-31') - T('21-12-31')) * 100;
 const bar = (a, b, c) => `<i style="left:${pct(a)}%;width:${pct(b) - pct(a)}%${c ? ';background:' + c : ''}"></i>`;
 $('tl').innerHTML = IDS.map((id) => `<div>Turbine ${id}<div class="bars">${FILES[id].map((f) => { const [a, b, c, d, k] = f.split(' '); return `<span>${bar(a, b)}${bar(c, d, k === 'f' ? 'var(--orange)' : 'var(--blue)')}</span>`; }).join('')}</div></div>`).join('');
+
+/* Layers: how full each tank is = size on disk */
+const tick = '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#11242e"/><path d="M8.5 15.5l4.5 4.3L21.5 11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$('flow').innerHTML = [
+  ['Raw', 803, '#35596a', '22 CSV files', 0, '#fff'], ['Bronze', 118, '#b06a33', 'The same values as Parquet, 85% smaller', 1],
+  ['Silver', 140, '#93a7b2', 'Cleaned, plus 23 million readings by turbine and sensor', 6], ['Gold', 48, '#e5b63c', 'Ready for models, with the answers kept apart', 3]
+].map(([n, mb, c, d, k, ink], i) => `<li style="--i:${i}">${k ? `<span class="pipe" aria-hidden="true"></span><span class="gate">${tick}${k} check${k > 1 ? 's' : ''}</span>` : ''}<div class="tank" style="--n:${mb / 803 * .94};--c:${c}${ink ? ';--t:' + ink : ''}"><i></i><b>${mb} MB</b></div><h3>${n}</h3><p>${d}</p></li>`).join('');
 
 /* Content arrives as it is scrolled to, once */
 for (const g of document.querySelectorAll('.in-up,.grow')) [...(g.id === 'tl' ? g.querySelectorAll('span') : g.children)].forEach((c, i) => c.style.setProperty('--i', i));
