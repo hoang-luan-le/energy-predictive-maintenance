@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can sensor data warn us before a wind turbine fails?</title>
+<meta name="description" content="A data pipeline for five real wind turbines, two warning models that failed, and what the data showed instead.">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#11242e;--body:#33454f;--quiet:#47585f;--sky:#c9e2ef;--air:#dceef6;--hills:#b5d2e0;--night:#0f2c3a;--orange:#f47230;--blue:#257de0;--track:rgba(17,36,46,.13);--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--body);font:400 18px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;color:var(--ink);line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(34px,4.6vw,52px)}
+h3{font-size:22px;line-height:1.3;font-weight:600;color:var(--ink);margin:0}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+a{color:#1a5cb0;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1168px;margin:0 auto;padding-inline:24px}
+section{padding-block:clamp(64px,8vw,104px)}
+section+section{padding-top:0}
+.band{position:relative}.hills .lead,.hills .note{color:var(--body)}
+.air{background:var(--air)}.hills{background:var(--hills)}.ground{background:var(--ink);color:#c9dae3}
+.ground h2,.ground h3,.ground strong{color:#fff}.ground a{color:#9fd0f5}
+.hill{display:block;width:100%;height:clamp(48px,8vw,120px);margin-bottom:-1px}
+.js .in-up>*{opacity:0;transform:translateY(28px)}
+.js .in-up.on>*{opacity:1;transform:none;transition:opacity 600ms ease calc(var(--i,0)*70ms),transform 700ms var(--ease-out) calc(var(--i,0)*70ms)}
+.lead{font-size:20px;margin-top:18px}
+.note{font-size:16px;color:var(--quiet)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .in-up>*{opacity:1;transform:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:relative;background:var(--sky);overflow:hidden;min-height:min(820px,100svh);display:flex;flex-direction:column}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.top .wrap{position:relative;width:100%}
+nav{display:flex;gap:0 26px;padding-top:20px;font-weight:500;font-size:17px}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 0;white-space:nowrap}
+.pitch{padding:clamp(40px,9vh,96px) 0 150px;max-width:600px}
+h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
+.pitch p{font-size:21px;line-height:1.5;color:#223641;margin-top:22px;max-width:27em;text-wrap:balance}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:8px;font-weight:600;font-size:18px;text-decoration:none;background:var(--ink);color:#fff;transition:transform 160ms var(--ease-out),background-color 160ms ease}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn:active,.pick:active,.seg button:active{transform:scale(.97)}
+.rotor{animation:turn 16s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(hover:hover) and (pointer:fine){nav a:hover{text-decoration:underline}.btn:hover{background:#24404e}.btn.alt:hover{background:#eef6fa}}
+@media(max-width:760px){.top{min-height:0}.scene{top:auto;height:330px}.pitch{padding:36px 0 320px}nav{gap:0 18px;overflow-x:auto;scrollbar-width:none}}
+</style>
+<header class="top">
+<svg class="scene" id="scene" viewBox="0 0 1280 780" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<div class="wrap">
+<div class="pitch">
+<h1>Can sensor data warn us before a wind turbine fails?</h1>
+<p>A data pipeline for five real turbines, and two warning models tested on it. The pipeline works. The models don’t, and the data shows why.</p>
+<div class="go"><a class="btn alt" href="https://github.com/hoang-luan-le/energy-predictive-maintenance">View the code</a></div>
+</div>
+</div>
+</header>
+
+
+<style>
+footer{background:#0b1a22;color:#c9dae3;padding-block:56px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px 72px;align-items:end}
+footer strong{display:block;font:700 30px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;color:#fff}
+footer a{color:#fff;display:inline-block;padding:10px 0;margin-right:24px;font-weight:600}
+</style>
+<footer><div class="wrap">
+<div><strong>Luan Le</strong>Data science student, University of Calgary<br><a href="https://github.com/hoang-luan-le/energy-predictive-maintenance">Code on GitHub</a><a href="https://linkedin.com/in/hoangluanle">LinkedIn</a></div>
+<p class="note" style="color:#a9c0cc;max-width:44ch">Data: CARE to Compare by Fraunhofer IEE, <a href="https://zenodo.org/records/14006163/latest" style="padding:0;margin:0;font-weight:400">CC BY-SA 4.0</a>. The charts on this page are adapted from it and shared under the same license.</p>
+</div></footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const DAY = 864e5, IDS = [0, 10, 11, 13, 21], N = null;
+const T = (s) => Date.parse('20' + s);
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* Opening scene and the turbine buttons share one drawing. */
+const blade = 'M-3 0C-9-26-4-70 0-92C4-70 5-26 3 0Z';
+const turbine = (tower, start, hub, color, extra = '') => `<path d="M-3.5 0L-6.5 ${tower}H6.5L3.5 0Z" fill="${color}"/><g transform="rotate(${start})"><g class="rotor" ${extra}>${[0, 120, 240].map((a) => `<path d="${blade}" fill="${color}" transform="rotate(${a})"/>`).join('')}</g></g><circle r="7" fill="${hub}"/>`;
+const farm = [[1010, 270, 1.85, 20, 18, '#f47230'], [806, 446, 1, 50, 13, '#b9ccd6'], [1200, 424, 1.1, 95, 14, '#b9ccd6'], [690, 546, .56, 10, 10, '#b9ccd6'], [560, 610, .36, 70, 8, '#b9ccd6']];
+$('scene').innerHTML = '<circle cx="1010" cy="270" r="218" fill="#e3f1f8"/><path d="M0 610C160 550 300 590 470 570S820 490 1000 540S1200 570 1280 530V780H0Z" fill="#9dc0d2"/><path d="M0 690C200 620 380 680 600 640S960 580 1280 640V780H0Z" fill="#5f8ea6"/>'
+  + farm.map(([x, y, s, r, sec, hub]) => `<g transform="translate(${x} ${y}) scale(${s})">${turbine(Math.round((745 - y) / s), r, hub, '#fff', `style="animation-duration:${sec}s"`)}</g>`).join('')
+  + '<path d="M0 744C260 674 520 734 760 704S1120 684 1280 716V781H0Z" fill="#11242e"/>';
+
+/* Content arrives as it is scrolled to, once */
+for (const g of document.querySelectorAll('.in-up,.grow')) [...(g.id === 'tl' ? g.querySelectorAll('span') : g.children)].forEach((c, i) => c.style.setProperty('--i', i));
+const arrive = [...document.querySelectorAll('.in-up,.grow,.flow')];
+if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }, { rootMargin: '0px 0px -12% 0px' }); arrive.forEach((g) => io.observe(g)); } else arrive.forEach((g) => g.classList.add('on'));
+}
+</script>
+</body>
+</html>
