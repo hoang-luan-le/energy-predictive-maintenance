@@ -59,7 +59,7 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 <header class="top">
 <svg class="scene" id="scene" viewBox="0 0 1280 780" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <div class="wrap">
-<nav aria-label="Sections"><a href="#problem">Problem</a></nav>
+<nav aria-label="Sections"><a href="#problem">Problem</a><a href="#data">Data</a></nav>
 <div class="pitch">
 <h1>Can sensor data warn us before a wind turbine fails?</h1>
 <p>A data pipeline for five real turbines, and two warning models tested on it. The pipeline works. The models don’t, and the data shows why.</p>
@@ -89,6 +89,34 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 </ol>
 <p class="ask in-up"><span style="display:block">So this project starts at step one: check the data, then see whether an alarm can be trusted.</span></p>
 </section></div>
+<svg class="hill" viewBox="0 0 1280 120" preserveAspectRatio="none" aria-hidden="true" style="background:var(--ink)"><path d="M0 40C240 100 420 12 700 48S1080 104 1280 36V121H0Z" fill="var(--air)"/></svg>
+<div class="band air">
+<style>
+.figs{display:flex;flex-wrap:wrap;gap:16px 56px;margin:36px 0 28px}
+.figs b{display:block;font:700 clamp(36px,4.4vw,50px)/1.1 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:16px;margin-top:14px}
+.key span{display:flex;align-items:center;gap:8px}
+.key i{width:16px;height:16px;border-radius:3px}
+.tl{display:grid;gap:14px}
+.tl>div{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;color:var(--ink);font-size:17px}
+.bars{display:grid;gap:7px;position:relative}
+.bars span{display:block;position:relative;height:9px}
+.bars i{position:absolute;top:0;height:9px;border-radius:2px;background:#a9c3d1}
+.bars i+i{top:-2px;height:13px}
+.js .grow i{transform:scaleX(0);transform-origin:0 50%}
+.js .grow.on i{transform:none;transition:transform 900ms var(--ease-in-out) calc(var(--i,0)*40ms)}
+@media(prefers-reduced-motion:reduce){.js .grow i{transform:none}}
+.years{display:grid;grid-template-columns:92px repeat(2,minmax(0,1fr));font-size:16px;color:var(--quiet);margin-top:10px}
+@media(max-width:600px){.figs{display:grid;grid-template-columns:auto auto;justify-content:start}.tl>div,.years{grid-template-columns:78px minmax(0,1fr);font-size:16px}.years{grid-template-columns:78px repeat(2,minmax(0,1fr))}}
+</style>
+<section id="data" class="wrap">
+<div class="in-up"><h2>22 files, but really just five turbines</h2>
+<p class="lead">CARE to Compare is a public set of real wind farm data. Files from the same turbine cover the same months, so most rows are copies.</p></div>
+<div class="figs in-up"><div><b>1,196,747</b>rows in the files</div><div><b>425,023</b>different readings</div><div><b>12</b>logged faults</div><div><b>10</b>healthy periods</div></div>
+<div role="img" aria-label="Timeline of the 22 files. Files from the same turbine cover mostly the same months."><div class="tl grow" id="tl"></div><div class="years"><span></span><span>2022</span><span>2023</span></div></div>
+<div class="key"><span><i style="background:var(--orange)"></i>Fault</span><span><i style="background:var(--blue)"></i>Healthy period</span><span><i style="background:#a9c3d1"></i>Rest of the file</span></div>
+</section>
+</div>
 </main>
 
 <style>
@@ -116,6 +144,18 @@ const farm = [[1010, 270, 1.85, 20, 18, '#f47230'], [806, 446, 1, 50, 13, '#b9cc
 $('scene').innerHTML = '<circle cx="1010" cy="270" r="218" fill="#e3f1f8"/><path d="M0 610C160 550 300 590 470 570S820 490 1000 540S1200 570 1280 530V780H0Z" fill="#9dc0d2"/><path d="M0 690C200 620 380 680 600 640S960 580 1280 640V780H0Z" fill="#5f8ea6"/>'
   + farm.map(([x, y, s, r, sec, hub]) => `<g transform="translate(${x} ${y}) scale(${s})">${turbine(Math.round((745 - y) / s), r, hub, '#fff', `style="animation-duration:${sec}s"`)}</g>`).join('')
   + '<path d="M0 744C260 674 520 734 760 704S1120 684 1280 716V781H0Z" fill="#11242e"/>';
+
+/* 22 files */
+const FILES = {
+  0: ['21-12-31 23-01-17 22-12-31 23-01-14 n','22-04-24 23-05-13 23-04-27 23-05-11 n','22-06-07 23-06-19 23-06-10 23-06-17 f','22-08-04 23-08-24 23-08-06 23-08-20 f','22-10-12 23-10-22 23-10-12 23-10-19 f'],
+  10: ['21-12-31 23-01-27 22-12-24 23-01-24 f','22-04-27 23-05-20 23-04-27 23-05-18 n','22-09-09 23-09-20 23-09-09 23-09-16 f','22-10-09 23-10-18 23-10-11 23-10-18 f','22-10-31 23-11-20 23-11-02 23-11-16 n'],
+  11: ['22-04-04 23-04-16 23-04-05 23-04-14 n','22-05-23 23-06-09 23-05-23 23-06-05 n','22-07-28 23-08-13 23-07-28 23-08-11 f','22-09-03 23-09-21 23-09-04 23-09-18 n'],
+  13: ['22-03-03 23-03-16 23-03-05 23-03-12 n','22-04-16 23-04-26 23-04-19 23-04-26 f','22-06-28 23-07-17 23-07-01 23-07-15 n','22-09-03 23-09-13 23-09-05 23-09-12 f'],
+  21: ['22-04-30 23-05-25 23-05-03 23-05-24 n','22-08-12 23-08-20 23-08-12 23-08-19 f','22-10-04 23-10-20 23-10-06 23-10-17 f','22-10-07 23-10-21 23-10-10 23-10-17 f']
+};
+const pct = (s) => (T(s) - T('21-12-31')) / (T('23-12-31') - T('21-12-31')) * 100;
+const bar = (a, b, c) => `<i style="left:${pct(a)}%;width:${pct(b) - pct(a)}%${c ? ';background:' + c : ''}"></i>`;
+$('tl').innerHTML = IDS.map((id) => `<div>Turbine ${id}<div class="bars">${FILES[id].map((f) => { const [a, b, c, d, k] = f.split(' '); return `<span>${bar(a, b)}${bar(c, d, k === 'f' ? 'var(--orange)' : 'var(--blue)')}</span>`; }).join('')}</div></div>`).join('');
 
 /* Content arrives as it is scrolled to, once */
 for (const g of document.querySelectorAll('.in-up,.grow')) [...(g.id === 'tl' ? g.querySelectorAll('span') : g.children)].forEach((c, i) => c.style.setProperty('--i', i));
