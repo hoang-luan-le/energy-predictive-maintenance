@@ -4,3 +4,6 @@ pandas>=2.0,<3.0
 scikit-learn==1.7.2
 duckdb>=1.1,<2.0
 pytest>=7.4,<9.0
+# For the notebook
+matplotlib>=3.7,<4.0
+jupyterlab>=4.0,<5.0
