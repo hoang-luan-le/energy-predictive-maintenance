@@ -59,7 +59,7 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 <header class="top">
 <svg class="scene" id="scene" viewBox="0 0 1280 780" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <div class="wrap">
-<nav aria-label="Sections"><a href="#problem">Problem</a><a href="#data">Data</a><a href="#pipeline">Pipeline</a><a href="#patterns">Patterns</a><a href="#results">Results</a><a href="#answers">Answers</a></nav>
+<nav aria-label="Sections"><a href="#problem">Problem</a><a href="#data">Data</a><a href="#pipeline">Pipeline</a><a href="#patterns">Patterns</a><a href="#results">Results</a><a href="#answers">Answers</a><a href="#limits">Limits</a></nav>
 <div class="pitch">
 <h1>Can sensor data warn us before a wind turbine fails?</h1>
 <p>A data pipeline for five real turbines, and two warning models tested on it. The pipeline works. The models don’t, and the data shows why.</p>
@@ -291,6 +291,18 @@ h1{font-size:clamp(44px,6.2vw,76px);line-height:1}
 <div class="in-up"><dt>Is there a better sign to look for?</dt><dd><strong>Maybe</strong><p>Comparing the same part across turbines pointed to both bearing failures. It still needs a fair test on another wind farm.</p></dd></div>
 <div class="in-up"><dt>How much money would it save?</dt><dd><strong>We can’t say</strong><p>The data has no repair costs, so any figure would be a guess.</p></dd></div>
 </dl>
+</section></div>
+<svg class="hill" viewBox="0 0 1280 120" preserveAspectRatio="none" aria-hidden="true" style="background:var(--hills)"><path d="M0 60C160 20 380 30 560 70S960 100 1280 22V121H0Z" fill="var(--ink)"/></svg>
+<div class="band ground">
+<style>
+.last{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 72px;padding-block:24px clamp(56px,7vw,88px)}
+.last h2{font-size:clamp(28px,3vw,36px)}
+.last ul{margin:16px 0 0;padding-left:20px;display:grid;gap:10px}
+@media(max-width:820px){.last{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="limits" class="wrap last in-up">
+<div><h2>What it can’t tell you</h2><ul><li>Twelve faults on one wind farm is a small test.</li><li>Ten-minute averages hide anything shorter.</li><li>The data is a snapshot, not a live feed.</li></ul></div>
+<div><h2>What comes next</h2><ul><li>Test the turbine comparison on Wind Farm C, with 22 turbines and 27 faults.</li><li>Mark repairs in the data, because a repair changes what normal looks like.</li></ul></div>
 </section></div>
 </main>
 
