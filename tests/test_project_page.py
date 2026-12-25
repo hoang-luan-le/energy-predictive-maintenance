@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 DOCS = Path(__file__).parents[1] / "docs"
-SITE = "https://hoang-luan-le.github.io/energy-predictive-maintenance/"
+SITE = "https://hoang-luan-le.github.io/wind-turbine-data-pipeline/"
 PAGE = (DOCS / "index.html").read_text(encoding="utf-8")
 
 
