@@ -81,7 +81,11 @@ turned out to react mainly to weather and load. The temperature model first scor
 ## A better place to look
 
 Each model learned only from its own turbine's past. If a part has always run hot,
-that looks normal. Going [back to the data](notebooks/explore_wind_farm_a.ipynb)
+that looks normal.
+
+The other turbines are a useful second opinion. They stand on the same wind farm, so
+at the same power and outside temperature, the same part should be about as warm on
+each of them. Going [back to the data](notebooks/explore_wind_farm_a.ipynb)
 and comparing turbines with each other showed something the models could not see:
 both generator bearings that failed had run hotter than the same bearing on the
 other turbines.
