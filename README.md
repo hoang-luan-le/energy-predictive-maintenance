@@ -44,6 +44,19 @@ What the checks found, from the [data-quality report](docs/gate1_data_quality.md
 - Two files ran exactly one day ahead of the others.
 - 205 °C was a sensor fault code, not a temperature.
 
+## Why these models
+
+Twelve faults are too few to teach a model what a fault looks like, so a normal
+fault classifier was ruled out. Instead, each model learns what a healthy turbine
+looks like and flags readings that don't fit.
+
+| Model | Why it was chosen |
+|---|---|
+| Coin flip | Shows what luck alone scores |
+| Isolation forest | A simple, common baseline with the benchmark's published settings. Anything more complex has to beat it |
+| Temperature model (gradient boosting) | A failing part often runs hot. This model predicts how warm each part should be for the weather and load, so an alarm also says which part is too hot |
+| Autoencoder | The method the benchmark's authors published. It looks at all sensors together, so it could catch problems that never show up as heat |
+
 ## Model results
 
 Models are scored with the benchmark's CARE score, which rewards catching faults
