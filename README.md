@@ -3,7 +3,7 @@
 Finding signs of wind-turbine faults in real sensor data before the turbine
 breaks down.
 
-**[See the project page](https://hoang-luan-le.github.io/energy-predictive-maintenance/)**
+**[See the project page](https://hoang-luan-le.github.io/wind-turbine-data-pipeline/)**
 for the whole story with charts.
 
 The project has two parts: a data pipeline that turns raw SCADA files into
@@ -107,7 +107,7 @@ python -m src.evaluation.run_autoencoder
 
 Version 1 predicted the remaining life of simulated jet engines from NASA data.
 It is kept under the
-[`v1-cmapss` tag](https://github.com/hoang-luan-le/energy-predictive-maintenance/tree/v1-cmapss).
+[`v1-cmapss` tag](https://github.com/hoang-luan-le/wind-turbine-data-pipeline/tree/v1-cmapss).
 
 ## License
 
